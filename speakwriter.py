@@ -72,7 +72,7 @@ def paste_text(text: str):
 def transcribe_and_paste(chunks):
     global transcribing
     transcribing = True
-    set_state("transcribing", "Dictation: Transcribing...")
+    set_state("transcribing", "Speakwriter: Transcribing...")
     try:
         audio = np.concatenate(chunks)
         segments, _ = model.transcribe(audio, vad_filter=True)
@@ -82,7 +82,7 @@ def transcribe_and_paste(chunks):
             paste_text(text)
     finally:
         transcribing = False
-        set_state("ready", "Dictation: Ready (F9)")
+        set_state("ready", "Speakwriter: Ready (F9)")
 
 
 def toggle_recording():
@@ -100,7 +100,7 @@ def toggle_recording():
         )
         stream.start()
         beep(880)
-        set_state("listening", "Dictation: Listening... (F9 to stop)")
+        set_state("listening", "Speakwriter: Listening... (F9 to stop)")
         print("🎙️ Listening... (press F9 to stop)")
     else:
         recording = False
@@ -109,7 +109,7 @@ def toggle_recording():
         beep(520)
         if not audio_chunks:
             print("No audio captured.")
-            set_state("ready", "Dictation: Ready (F9)")
+            set_state("ready", "Speakwriter: Ready (F9)")
             return
         print("🧠 Transcribing...")
         chunks = audio_chunks.copy()
@@ -134,9 +134,9 @@ listener = keyboard.Listener(on_press=on_press)
 listener.start()
 
 tray_icon = pystray.Icon(
-    "dictate",
+    "speakwriter",
     make_icon_image(COLORS["ready"]),
-    "Dictation: Ready (F9)",
+    "Speakwriter: Ready (F9)",
     menu=pystray.Menu(pystray.MenuItem("Quit", on_quit)),
 )
 print("Ready! Look for the green dot in your system tray (or ^ overflow).")
