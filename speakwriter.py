@@ -1,3 +1,4 @@
+import re
 import threading
 import time
 import winsound
@@ -33,15 +34,12 @@ listener = None
 def make_icon_image(color: str) -> Image.Image:
     img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
-    # TODO 1: draw a filled circle from (8, 8) to (56, 56) using fill=color
     draw.ellipse((8, 8, 56, 56), fill=color)
     return img
 
 
 def set_state(state: str, tooltip: str):
     if tray_icon:
-        # TODO 2: set tray_icon.icon to make_icon_image(COLORS[state])
-        #         and set tray_icon.title to tooltip
         tray_icon.icon = make_icon_image(COLORS[state])
         tray_icon.title = tooltip
 
@@ -68,6 +66,15 @@ def paste_text(text: str):
     time.sleep(0.3)
     pyperclip.copy(old_clipboard)
 
+NUMBERS = {
+    "two": "2", "three": "3", "four": "4", "five": "5", "six": "6",
+    "seven": "7", "eight": "8", "nine": "9", "ten": "10",
+}
+NUMBER_WORDS = re.compile(r"\b(" + "|".join(NUMBERS) + r")\b", re.IGNORECASE)
+
+
+def use_digits(text: str) -> str:
+    return NUMBER_WORDS.sub(lambda m: NUMBERS[m.group().lower()], text)
 
 def transcribe_and_paste(chunks):
     global transcribing
@@ -77,6 +84,7 @@ def transcribe_and_paste(chunks):
         audio = np.concatenate(chunks)
         segments, _ = model.transcribe(audio, vad_filter=True)
         text = " ".join(seg.text for seg in segments).strip()
+        text = use_digits(text)
         print(f"📝 {text}")
         if text:
             paste_text(text)
@@ -125,7 +133,6 @@ def on_press(key):
 
 
 def on_quit(icon, item):
-    # TODO 3: stop listener (if listener is not None) and call icon.stop()
     if listener:
         listener.stop()
     icon.stop()
